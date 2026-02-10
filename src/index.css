@@ -1,0 +1,280 @@
+@import "tailwindcss";
+
+/* Pretendard 폰트 - CSS import handles the font loading */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+
+:root {
+  /* Sprint Calendar Color Palette */
+  --sprint-green: #10b981;
+  --sprint-green-light: #d1fae5;
+  --qa-blue: #3b82f6;
+  --qa-blue-light: #dbeafe;
+  --demo-purple: #8b5cf6;
+  --demo-purple-light: #ede9fe;
+  --release-red: #ef4444;
+  --release-red-light: #fee2e2;
+  --holiday-gray: #6b7280;
+  --holiday-gray-light: #f3f4f6;
+
+  /* Layout Colors */
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --border-color: #e2e8f0;
+}
+
+* {
+  font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', sans-serif;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Button cursor pointer */
+button, select, input[type="button"], input[type="submit"], .clickable {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Custom utility for event backgrounds */
+.event-sprint {
+  background-color: var(--sprint-green-light);
+}
+
+.event-qa {
+  background-color: var(--qa-blue-light);
+}
+
+.event-demo {
+  background-color: var(--demo-purple-light);
+}
+
+.event-release {
+  background-color: var(--release-red-light);
+}
+
+.event-holiday {
+  background-color: var(--holiday-gray-light);
+}
+
+/* Solid event backgrounds for better visibility */
+.event-sprint-solid {
+  background-color: var(--sprint-green);
+}
+
+.event-qa-solid {
+  background-color: var(--qa-blue);
+}
+
+.event-demo-solid {
+  background-color: var(--demo-purple);
+}
+
+.event-release-solid {
+  background-color: var(--release-red);
+}
+
+.event-holiday-solid {
+  background-color: var(--holiday-gray);
+}
+
+/* Event marker colors */
+.marker-sprint {
+  border-color: var(--sprint-green);
+}
+
+.marker-qa {
+  border-color: var(--qa-blue);
+}
+
+.marker-demo {
+  border-color: var(--demo-purple);
+}
+
+.marker-release {
+  border-color: var(--release-red);
+}
+
+.marker-holiday {
+  border-color: var(--holiday-gray);
+}
+
+/* Connected event bar (no gaps) */
+.event-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  padding-left: 4px;
+  padding-right: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  color: white;
+  white-space: nowrap;
+  overflow: visible;
+  z-index: 5;
+  line-height: 1.2;
+}
+
+.event-bar.start {
+  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
+  margin-left: 2px;
+  z-index: 15;
+}
+
+.event-bar.end {
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+  margin-right: 2px;
+}
+
+.event-bar.single {
+  border-radius: 4px;
+  margin-left: 2px;
+  margin-right: 2px;
+  z-index: 15;
+}
+
+/* Event title: overflow bar width, sit on top of bars, no ellipsis */
+.event-title-text {
+  position: relative;
+  z-index: 10;
+  pointer-events: none;
+  line-height: 18px;
+}
+
+/* Draggable day cell */
+.day-cell {
+  position: relative;
+  user-select: none;
+  overflow: visible;
+}
+
+.day-cell.selectable:hover {
+  background-color: rgba(59, 130, 246, 0.1);
+  cursor: pointer;
+}
+
+.day-cell.selected {
+  background-color: rgba(59, 130, 246, 0.2);
+}
+
+/* Color picker button */
+.color-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 2px solid white;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  cursor: pointer;
+}
+
+/* Event list for export */
+.event-list-export {
+  margin-top: 24px;
+  padding: 16px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+}
+
+.event-list-export h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+.event-list-export-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.event-list-export-item:last-child {
+  border-bottom: none;
+}
+
+.event-color-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ===== html2canvas compatibility - Override Tailwind oklch colors with hex ===== */
+/* These overrides ensure html2canvas can parse colors correctly */
+#capture-target {
+  background: linear-gradient(to bottom right, #f8fafc, #f1f5f9) !important;
+}
+
+#capture-target .bg-white {
+  background-color: #ffffff !important;
+}
+
+#capture-target .bg-slate-50 {
+  background-color: #f8fafc !important;
+}
+
+#capture-target .bg-slate-100 {
+  background-color: #f1f5f9 !important;
+}
+
+#capture-target .text-slate-800 {
+  color: #1e293b !important;
+}
+
+#capture-target .text-slate-700 {
+  color: #334155 !important;
+}
+
+#capture-target .text-slate-600 {
+  color: #475569 !important;
+}
+
+#capture-target .text-slate-500 {
+  color: #64748b !important;
+}
+
+#capture-target .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+#capture-target .text-red-500 {
+  color: #ef4444 !important;
+}
+
+#capture-target .text-blue-500 {
+  color: #3b82f6 !important;
+}
+
+#capture-target .border-slate-200 {
+  border-color: #e2e8f0 !important;
+}
+
+#capture-target .border-slate-300 {
+  border-color: #cbd5e1 !important;
+}
+
+#capture-target .shadow-sm {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
