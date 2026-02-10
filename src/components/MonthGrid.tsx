@@ -1,7 +1,8 @@
 import { useState, useCallback, useMemo } from 'react';
 import { format, isAfter, isBefore } from 'date-fns';
 import type { CalendarEvent } from '../types';
-import { getMonthDays, getMonthLabel, formatDateForInput, getEventsForDate } from '../utils/calendar';
+import { getMonthDays, getMonthLabel, formatDateForInput } from '../utils/calendar';
+import { buildMonthLayout } from '../utils/monthLayout';
 import { DayCell } from './DayCell';
 
 interface MonthGridProps {
@@ -13,37 +14,12 @@ interface MonthGridProps {
 }
 
 const WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
-const BASE_CELL_HEIGHT = 28; // Height for day number + gap before event bars
-const EVENT_HEIGHT = 20; // Height per event bar (18px + 2px gap)
 
 export function MonthGrid({ monthStr, events, enableDragCreate, onDragCreate, onEventClick }: MonthGridProps) {
   const days = getMonthDays(monthStr);
   const monthLabel = getMonthLabel(monthStr);
 
-  // Calculate the max number of range events per row (week), accounting for point events
-  const rowHeights = useMemo(() => {
-    const heights: number[] = [];
-    const numWeeks = Math.ceil(days.length / 7);
-
-    for (let week = 0; week < numWeeks; week++) {
-      let maxEvents = 0;
-      let hasPointEvent = false;
-      for (let day = 0; day < 7; day++) {
-        const idx = week * 7 + day;
-        if (idx < days.length) {
-          const dayEvents = getEventsForDate(days[idx], events);
-          const rangeEvents = dayEvents.filter(e => e.type === 'sprint' || e.type === 'qa' || e.type === 'holiday');
-          const pointEvents = dayEvents.filter(e => e.type === 'release' || e.type === 'demo');
-          maxEvents = Math.max(maxEvents, rangeEvents.length);
-          if (pointEvents.length > 0) hasPointEvent = true;
-        }
-      }
-      // Add extra height for point event title if present
-      const pointEventOffset = hasPointEvent ? 12 : 0;
-      heights.push(BASE_CELL_HEIGHT + pointEventOffset + maxEvents * EVENT_HEIGHT);
-    }
-    return heights;
-  }, [days, events]);
+  const monthLayout = useMemo(() => buildMonthLayout(days, events), [days, events]);
   
   const [dragStart, setDragStart] = useState<Date | null>(null);
   const [dragEnd, setDragEnd] = useState<Date | null>(null);
@@ -115,14 +91,17 @@ export function MonthGrid({ monthStr, events, enableDragCreate, onDragCreate, on
       {/* Days grid - NO gaps for connected events */}
       <div className="grid grid-cols-7">
         {days.map((day, idx) => {
+          const key = format(day, 'yyyy-MM-dd');
           const weekIndex = Math.floor(idx / 7);
-          const rowHeight = rowHeights[weekIndex];
+          const rowHeight = monthLayout.weekHeights[weekIndex];
+          const dayLayout = monthLayout.dayLayouts[key];
           return (
             <DayCell
-              key={format(day, 'yyyy-MM-dd')}
+              key={key}
               date={day}
               monthStr={monthStr}
-              events={events}
+              rangePlacements={dayLayout.rangePlacements}
+              pointEvents={dayLayout.pointEvents}
               onDragStart={enableDragCreate ? handleDragStart : undefined}
               onDragEnter={enableDragCreate ? handleDragEnter : undefined}
               onDragEnd={enableDragCreate ? handleDragEnd : undefined}

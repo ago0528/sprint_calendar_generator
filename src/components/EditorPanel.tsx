@@ -1,20 +1,25 @@
 import { useState } from 'react';
-import { Plus, Download, Calendar } from 'lucide-react';
+import { Plus, Download, Calendar, Upload, FileJson } from 'lucide-react';
 import type { CalendarEvent, CalendarConfig, EventType } from '../types';
 import { EVENT_TYPE_CONFIG, COLOR_PRESETS, DEFAULT_EVENT_COLORS } from '../types';
 import { generateId, formatDateForInput } from '../utils/calendar';
+import { createSnapshotBlob, parseSnapshotFileContent } from '../utils/storage';
 import html2canvas from 'html2canvas';
 
 interface EditorPanelProps {
   config: CalendarConfig;
   onConfigChange: (config: CalendarConfig) => void;
   onAddEvent: (event: CalendarEvent) => void;
+  events: CalendarEvent[];
+  onImportData: (config: CalendarConfig, events: CalendarEvent[]) => void;
 }
 
 export function EditorPanel({
   config,
   onConfigChange,
   onAddEvent,
+  events,
+  onImportData,
 }: EditorPanelProps) {
   const [newEvent, setNewEvent] = useState<Partial<CalendarEvent>>({
     title: '',
@@ -25,6 +30,7 @@ export function EditorPanel({
   });
   const [showColorPicker, setShowColorPicker] = useState<boolean>(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
 
   const handleAddEvent = () => {
     if (!newEvent.title || !newEvent.startDate || !newEvent.type) return;
@@ -60,17 +66,9 @@ export function EditorPanel({
     try {
       await document.fonts.ready;
 
-      // Force capture target to expand to full content width so layout doesn't wrap
-      // (on screen it's inside a narrow column with overflow-x-auto, so without this
-      // html2canvas would capture the narrow width and months would wrap to 2 rows)
-      (target as HTMLElement).style.width = 'max-content';
-      (target as HTMLElement).style.minWidth = 'max-content';
-
       await new Promise(resolve => requestAnimationFrame(resolve));
       const contentWidth = target.scrollWidth;
       const contentHeight = target.scrollHeight;
-      (target as HTMLElement).style.width = `${contentWidth}px`;
-      (target as HTMLElement).style.minWidth = '';
 
       const canvas = await html2canvas(target, {
         scale: 2,
@@ -82,6 +80,10 @@ export function EditorPanel({
         height: contentHeight,
         windowWidth: contentWidth,
         windowHeight: contentHeight,
+        onclone: (clonedDoc) => {
+          const clonedTarget = clonedDoc.getElementById('capture-target');
+          clonedTarget?.classList.add('export-clone-mode');
+        },
         ignoreElements: (element) => {
           return element.getAttribute('data-html2canvas-ignore') === 'true';
         }
@@ -100,12 +102,37 @@ export function EditorPanel({
       console.error('Failed to export image:', error);
       alert('이미지 저장에 실패했습니다. 다시 시도해주세요.');
     } finally {
-      const target = document.getElementById('capture-target') as HTMLElement | null;
-      if (target) {
-        target.style.width = '';
-        target.style.minWidth = '';
-      }
       setIsExporting(false);
+    }
+  };
+
+  const handleExportJson = () => {
+    const blob = createSnapshotBlob(config, events);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `sprint-calendar-data-${stamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportJson = async (file?: File) => {
+    if (!file) return;
+    setIsImporting(true);
+
+    try {
+      const content = await file.text();
+      const snapshot = parseSnapshotFileContent(content);
+      onImportData(snapshot.config, snapshot.events);
+      alert('JSON 데이터를 불러왔습니다.');
+    } catch (error) {
+      console.error('Failed to import JSON:', error);
+      alert('JSON 파일 형식이 올바르지 않습니다.');
+    } finally {
+      setIsImporting(false);
     }
   };
 
@@ -247,6 +274,30 @@ export function EditorPanel({
       </div>
 
       <div className="flex-1" />
+
+      <div className="grid grid-cols-2 gap-2 text-xs">
+        <button
+          onClick={handleExportJson}
+          className="flex items-center justify-center gap-2 px-3 py-2 border border-slate-300 bg-white text-slate-700 rounded-lg hover:bg-slate-50 transition-colors"
+        >
+          <FileJson className="w-4 h-4" />
+          JSON 저장
+        </button>
+        <label className="flex items-center justify-center gap-2 px-3 py-2 border border-slate-300 bg-white text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">
+          <Upload className="w-4 h-4" />
+          {isImporting ? '불러오는 중...' : '불러오기'}
+          <input
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              void handleImportJson(file);
+              e.currentTarget.value = '';
+            }}
+          />
+        </label>
+      </div>
 
       {/* Export Button */}
       <button

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "updatedAt": "2026-02-10T12:00:00.000Z",
+  "config": {
+    "startMonth": "2026-02",
+    "endMonth": "2026-02",
+    "title": "2026년 2월 스프린트 일정 (Stress)"
+  },
+  "events": [
+    { "id": "evt-001", "title": "스프린트 메인", "type": "sprint", "startDate": "2026-02-01", "endDate": "2026-02-24", "color": "#10b981" },
+    { "id": "evt-002", "title": "스프린트 보조 A", "type": "sprint", "startDate": "2026-02-03", "endDate": "2026-02-11", "color": "#059669" },
+    { "id": "evt-003", "title": "스프린트 보조 B", "type": "sprint", "startDate": "2026-02-08", "endDate": "2026-02-16", "color": "#22c55e" },
+    { "id": "evt-004", "title": "QA 1차", "type": "qa", "startDate": "2026-02-10", "endDate": "2026-02-12", "color": "#3b82f6" },
+    { "id": "evt-005", "title": "QA 2차", "type": "qa", "startDate": "2026-02-13", "endDate": "2026-02-15", "color": "#2563eb" },
+    { "id": "evt-006", "title": "QA 회귀 테스트", "type": "qa", "startDate": "2026-02-19", "endDate": "2026-02-23", "color": "#1d4ed8" },
+    { "id": "evt-007", "title": "외부 행사", "type": "holiday", "startDate": "2026-02-10", "endDate": "2026-02-11", "color": "#8b5cf6" },
+    { "id": "evt-008", "title": "연휴", "type": "holiday", "startDate": "2026-02-18", "endDate": "2026-02-20", "color": "#7c3aed" },
+    { "id": "evt-009", "title": "v14.3.0 검증", "type": "qa", "startDate": "2026-02-19", "endDate": "2026-02-23", "color": "#f59e0b" },
+    { "id": "evt-010", "title": "v14.3.0 배포", "type": "release", "startDate": "2026-02-24", "color": "#ef4444" },
+    { "id": "evt-011", "title": "AX 시연", "type": "demo", "startDate": "2026-02-12", "color": "#3b82f6" },
+    { "id": "evt-012", "title": "파트너 데모", "type": "demo", "startDate": "2026-02-12", "color": "#2563eb" },
+    { "id": "evt-013", "title": "고객 데모", "type": "demo", "startDate": "2026-02-12", "color": "#1d4ed8" },
+    { "id": "evt-014", "title": "핫픽스 배포", "type": "release", "startDate": "2026-02-24", "color": "#dc2626" },
+    { "id": "evt-015", "title": "스프린트 단기 C", "type": "sprint", "startDate": "2026-02-22", "endDate": "2026-02-25", "color": "#10b981" },
+    { "id": "evt-016", "title": "스프린트 단기 D", "type": "sprint", "startDate": "2026-02-22", "endDate": "2026-02-24", "color": "#34d399" }
+  ]
+}

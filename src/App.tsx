@@ -1,9 +1,10 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { format, addMonths } from 'date-fns';
 import type { CalendarEvent, CalendarConfig } from './types';
 import { EditorPanel } from './components/EditorPanel';
 import { PreviewCanvas } from './components/PreviewCanvas';
 import { EventModal } from './components/EventModal';
+import { loadCalendarData, saveCalendarData } from './utils/storage';
 import './App.css';
 
 // 더미 데이터 (초기 예시)
@@ -34,13 +35,19 @@ const INITIAL_EVENTS: CalendarEvent[] = [
 ];
 
 function App() {
-  const [config, setConfig] = useState<CalendarConfig>({
+  const savedData = useMemo(() => loadCalendarData(), []);
+  const initialConfig: CalendarConfig = {
     startMonth: format(new Date(), 'yyyy-MM'),
     endMonth: format(addMonths(new Date(), 2), 'yyyy-MM'),
     title: '🚀 2026 Q1 스프린트 일정',
-  });
+  };
 
-  const [events, setEvents] = useState<CalendarEvent[]>(INITIAL_EVENTS);
+  const [config, setConfig] = useState<CalendarConfig>(() => {
+    return savedData?.config ?? initialConfig;
+  });
+  const [events, setEvents] = useState<CalendarEvent[]>(() => {
+    return savedData?.events ?? INITIAL_EVENTS;
+  });
   
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -82,6 +89,15 @@ function App() {
     setEvents(prev => prev.filter(e => e.id !== id));
   }, []);
 
+  const handleImportData = useCallback((importedConfig: CalendarConfig, importedEvents: CalendarEvent[]) => {
+    setConfig(importedConfig);
+    setEvents(importedEvents);
+  }, []);
+
+  useEffect(() => {
+    saveCalendarData(config, events);
+  }, [config, events]);
+
   return (
     <div className="min-h-screen bg-slate-100 p-6 font-['Pretendard']">
       <div className="max-w-[1800px] mx-auto">
@@ -92,6 +108,8 @@ function App() {
               config={config}
               onConfigChange={setConfig}
               onAddEvent={handleManualAdd}
+              events={events}
+              onImportData={handleImportData}
             />
           </div>
 

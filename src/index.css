@@ -118,18 +118,16 @@ button:disabled {
   position: absolute;
   left: 0;
   right: 0;
-  height: 18px;
   display: flex;
   align-items: center;
   padding-left: 4px;
   padding-right: 2px;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
   color: white;
-  white-space: nowrap;
   overflow: visible;
   z-index: 5;
-  line-height: 1.2;
+  line-height: 1;
 }
 
 .event-bar.start {
@@ -152,12 +150,20 @@ button:disabled {
   z-index: 15;
 }
 
-/* Event title: overflow bar width, sit on top of bars, no ellipsis */
+/* Event title: clipped to avoid cross-cell overlap in dense schedules */
 .event-title-text {
-  position: relative;
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 10;
   pointer-events: none;
-  line-height: 18px;
+  line-height: 1;
+  padding: 2px 3px;
+  border-radius: 3px;
+  background-color: rgba(0, 0, 0, 0.22);
+  overflow: visible;
+  white-space: nowrap;
 }
 
 /* Draggable day cell */
@@ -225,6 +231,11 @@ button:disabled {
 /* These overrides ensure html2canvas can parse colors correctly */
 #capture-target {
   background: linear-gradient(to bottom right, #f8fafc, #f1f5f9) !important;
+}
+
+#capture-target.export-clone-mode {
+  width: max-content !important;
+  min-width: max-content !important;
 }
 
 #capture-target .bg-white {

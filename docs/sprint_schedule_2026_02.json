@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "updatedAt": "2026-02-10T09:00:00.000Z",
+  "config": {
+    "startMonth": "2026-02",
+    "endMonth": "2026-02",
+    "title": "2026년 2월 스프린트 일정"
+  },
+  "events": [
+    {
+      "id": "evt-001",
+      "title": "스프린트",
+      "type": "sprint",
+      "startDate": "2026-02-01",
+      "endDate": "2026-02-24",
+      "color": "#10b981"
+    },
+    {
+      "id": "evt-002",
+      "title": "AX 시연",
+      "type": "demo",
+      "startDate": "2026-02-12",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "evt-003",
+      "title": "v14.3.0 검증",
+      "type": "qa",
+      "startDate": "2026-02-19",
+      "endDate": "2026-02-23",
+      "color": "#f59e0b"
+    },
+    {
+      "id": "evt-004",
+      "title": "v14.3.0 배포",
+      "type": "release",
+      "startDate": "2026-02-24",
+      "color": "#ef4444"
+    },
+    {
+      "id": "evt-005",
+      "title": "MBM 행사",
+      "type": "holiday",
+      "startDate": "2026-02-10",
+      "endDate": "2026-02-11",
+      "color": "#8b5cf6"
+    }
+  ]
+}
